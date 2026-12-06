@@ -13,7 +13,7 @@ st.title("Dashboard Comercial — Accesorios Tecnológicos")
 data = pd.read_csv("data_ventas_detalle.csv")
 data["fecha"] = pd.to_datetime(data["fecha"])
 
-# 3. Controles laterales (Sección 11 y 13)
+# 3. Controles laterales
 st.sidebar.header("Filtros")
 
 lista_vendedores = sorted(data["vendedor"].unique())
@@ -23,30 +23,24 @@ vendedores_elegidos = st.sidebar.multiselect(
     default=lista_vendedores
 )
 
-fecha_min = data["fecha"].min().date()
-fecha_max = data["fecha"].max().date()
-
-rango_fechas = st.sidebar.date_input(
-    "Periodo:",
-    value=(fecha_min, fecha_max),
-    min_value=fecha_min,
-    max_value=fecha_max
+lista_meses = sorted(data["mes"].unique())
+meses_elegidos = st.sidebar.multiselect(
+    "Meses:",
+    options=lista_meses,
+    default=lista_meses
 )
 
 # 4. Aplicar filtros combinados para crear la tabla 'seleccion'
-seleccion = data[data["vendedor"].isin(vendedores_elegidos)]
-
-# Verificar que el usuario haya seleccionado tanto fecha de inicio como de fin
-if len(rango_fechas) == 2:
-    inicio = pd.to_datetime(rango_fechas[0])
-    fin = pd.to_datetime(rango_fechas[1])
-    seleccion = seleccion[seleccion["fecha"].between(inicio, fin)]
+seleccion = data[
+    (data["vendedor"].isin(vendedores_elegidos)) & 
+    (data["mes"].isin(meses_elegidos))
+]
 
 # Evitar errores si los filtros dejan la tabla vacía
 if seleccion.empty:
     st.warning("No hay operaciones registradas para los filtros seleccionados.")
     st.stop()
-
+    
 # 5. Indicadores generales (Sección 4) calculados desde 'seleccion'
 ventas_totales = seleccion["ventas"].sum()
 unidades_totales = seleccion["unidades"].sum()
